@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>K-Means Customer Segmentation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+        }
+        header {
+            background: #172554;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        .container {
+            width: 85%;
+            margin: 30px auto;
+        }
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #00000012;
+        }
+        input {
+            padding: 12px;
+            margin: 10px 0;
+        }
+        button {
+            background: #2563eb;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        .stats {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .stat {
+            background: #dbeafe;
+            padding: 20px;
+            flex: 1;
+            min-width: 140px;
+            border-radius: 10px;
+        }
+        .chart {
+            width: 100%;
+            max-width: 800px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+        th {
+            background: #dbeafe;
+        }
+        .table-container {
+            overflow-x: auto;
+        }
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Customer Segmentation System</h1>
+        <p>K-Means Clustering Using Machine Learning</p>
+    </header>
+
+    <div class="container">
+        <!-- CSV upload form -->
+        <div class="card">
+            <h2>Upload Customer Dataset</h2>
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <label>Choose CSV Dataset:</label><br>
+                <input type="file" name="dataset" accept=".csv"><br>
+
+                <label>Number of Clusters:</label><br>
+                <input type="number" name="clusters" value="3" min="2" max="10" required><br>
+
+                <button type="submit">Run K-Means Clustering</button>
+            </form>
+            <br>
+            <a href="{% url 'download_sample' %}">Download Sample Dataset</a>
+
+            {% for message in messages %}
+                <p class="error">{{ message }}</p>
+            {% endfor %}
+        </div>
+
+        {% if result %}
+            <!-- Summary metrics -->
+            <div class="card">
+                <h2>Clustering Results</h2>
+                <div class="stats">
+                    <div class="stat">
+                        <h3>Total Customers</h3>
+                        <h2>{{ result.total }}</h2>
+                    </div>
+                    <div class="stat">
+                        <h3>Number of Clusters</h3>
+                        <h2>{{ result.clusters }}</h2>
+                    </div>
+                    <div class="stat">
+                        <h3>Silhouette Score</h3>
+                        <h2>{{ result.score }}</h2>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cluster counts -->
+            <div class="card">
+                <h2>Cluster Distribution</h2>
+                {% for cluster, count in result.counts.items %}
+                    <p>Cluster {{ cluster }}: {{ count }} Customers</p>
+                {% endfor %}
+            </div>
+
+            <!-- Graph -->
+            <div class="card">
+                <h2>Customer Cluster Visualization</h2>
+                <img class="chart" src="data:image/png;base64,{{ result.chart }}" alt="K-Means Clustering Graph">
+            </div>
+
+            <!-- Result records -->
+            <div class="card">
+                <h2>Customer Records</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                {% for col in result.columns %}
+                                    <th>{{ col }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in result.rows %}
+                                <tr>
+                                    {% for col, value in row.items %}
+                                        <td>{{ value }}</td>
+                                    {% endfor %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="card">
+            <h2>About K-Means</h2>
+            <p>
+                K-Means is an unsupervised machine learning algorithm used to group similar data points
+                into clusters. This project identifies customer groups based on annual income and spending score.
+            </p>
+        </div>
+    </div>
+</body>
+</html>
